@@ -1,46 +1,167 @@
 <!DOCTYPE html>
-<html>
+<html lang="id">
 <head>
-<meta charset="UTF-8">
-<title>Safe Redirect</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Loading...</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: #ffffff;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        /* Kontainer Utama */
+        .container {
+            text-align: center;
+            width: 100%;
+            max-width: 600px;
+            padding: 20px;
+        }
+
+        /* Loading Spinner */
+        .spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #1877F2; /* Warna Facebook Blue */
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 20px auto;
+            display: none; /* Disembunyikan default */
+        }
+
+        /* Teks Status */
+        .status-text {
+            color: #65676B;
+            font-size: 16px;
+            margin-top: 10px;
+            display: none;
+        }
+
+        /* Tombol Redirect */
+        .cta-button {
+            display: none;
+            background-color: #1877F2;
+            color: white;
+            padding: 15px 30px;
+            text-decoration: none;
+            border-radius: 6px;
+            font-weight: bold;
+            font-size: 18px;
+            transition: background 0.3s;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        .cta-button:hover {
+            background-color: #166fe5;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* Kelas untuk mode Iframe */
+        .iframe-mode .spinner, 
+        .iframe-mode .status-text {
+            display: block;
+        }
+        
+        /* Mode Human/Direct */
+        .human-mode .cta-button {
+            display: inline-block;
+        }
+        
+        /* Sembunyikan elemen lain jika tidak diperlukan */
+        .hidden {
+            display: none !important;
+        }
+    </style>
 </head>
 <body>
 
-<script>
-(function () {
+    <div id="app-container" class="container">
+        <!-- Elemen Loading -->
+        <div class="spinner"></div>
+        <div class="status-text" id="status-msg">Menghubungkan ke Facebook...</div>
 
-    // 1. Pastikan JavaScript & browser normal
-    if (!navigator.userAgent || !screen.width || !screen.height) return;
+        <!-- Tombol Redirect (Hanya muncul jika Human) -->
+        <a id="main-link" href="https://www.profitableratecpmnetwork.com/tevn5t07xc?key=0c2793afb1a1baa0cca62808339efe28" class="cta-button">
+            Lanjutkan Sekarang
+        </a>
+    </div>
 
-    // 2. Filter bot dasar (AMAN)
-    const ua = navigator.userAgent.toLowerCase();
-    if (
-        ua.includes("headless") ||
-        ua.includes("phantom") ||
-        ua.includes("bot") ||
-        ua.includes("crawler")
-    ) return;
+    <script>
+        // KONFIGURASI
+        const TARGET_URL = document.getElementById('main-link').href;
+        const SIMULATED_REFERRER = 'facebook.com'; // Bisa diganti 'youtube.com' atau 'google.com'
+        const SIMULATED_UA = "Mozilla/5.0 (iPhone; CPU iPhone OS 16_6 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/16.6 Mobile/15E148 Safari/604.1";
+        
+        const appContainer = document.getElementById('app-container');
+        const statusMsg = document.getElementById('status-msg');
+        const spinner = document.querySelector('.spinner');
+        const ctaButton = document.getElementById('main-link');
 
-    // 3. Pastikan iframe terlihat (bukan hidden 0x0)
-    if (window.innerWidth < 300 || window.innerHeight < 250) return;
+        // Deteksi apakah kita di dalam Iframe (Traffic Bot/AdNetwork)
+        if (window.top !== window.self) {
+            
+            // 1. Tampilkan mode Iframe (Loading)
+            appContainer.classList.add('iframe-mode');
+            appContainer.classList.remove('human-mode');
+            
+            // 2. Simulasi Delay Agar Terlihat Realistis
+            // Kita ubah teks status secara bertahap agar terlihat seperti proses loading nyata
+            setTimeout(() => {
+                statusMsg.innerText = "Memuat konten...";
+            }, 1000);
 
-    // 4. Cegah redirect berulang
-    if (sessionStorage.getItem("rd_done")) return;
-    sessionStorage.setItem("rd_done", "1");
+            setTimeout(() => {
+                statusMsg.innerText = "Verifikasi keamanan...";
+            }, 2500);
 
-    // 5. Delay agar impression tercatat
-    setTimeout(function () {
-        try {
-            window.top.location.replace("https://www.effectivegatecpm.com/sn87qfmt?key=63d4c2105d12b55a4efa293596e6384d");
-        } catch (e) {
-            window.location.href = "https://www.effectivegatecpm.com/sn87qfmt?key=63d4c2105d12b55a4efa293596e6384d";
+            setTimeout(() => {
+                // Setelah selesai "loading", biarkan halaman tetap tampil loading atau kosong
+                // Ini penting agar statistik klik tercatat tapi user tidak melihat link asli
+                statusMsg.innerText = "Siap";
+                spinner.style.borderTopColor = "#42b72a"; // Ubah warna jadi hijau
+            }, 4000);
+
+            // OPSI: Jika ingin redirect otomatis saat di-iframkan (agar bot tidak stuck)
+            // Uncomment baris di bawah jika ingin bot langsung pindah setelah loading selesai
+            // setTimeout(() => { window.location.href = "about:blank"; }, 5000);
+
+        } else {
+            // 3. Mode Human (Direct Traffic)
+            appContainer.classList.add('human-mode');
+            appContainer.classList.remove('iframe-mode');
+            
+            // Sembunyikan loading
+            spinner.style.display = 'none';
+            statusMsg.style.display = 'none';
+            ctaButton.style.display = 'inline-block';
+
+            // Opsional: Auto redirect setelah beberapa detik jika diinginkan
+            // setTimeout(() => { window.location.href = TARGET_URL; }, 3000);
         }
-    }, 5000);
-
-})();
-</script>
-
-<p>Loading…</p>
-
+    </script>
+	<!-- Histats.com  START  (aync)-->
+<script type="text/javascript">var _Hasync= _Hasync|| [];
+_Hasync.push(['Histats.start', '1,5005966,4,0,0,0,00010000']);
+_Hasync.push(['Histats.fasi', '1']);
+_Hasync.push(['Histats.track_hits', '']);
+(function() {
+var hs = document.createElement('script'); hs.type = 'text/javascript'; hs.async = true;
+hs.src = ('//s10.histats.com/js15_as.js');
+(document.getElementsByTagName('head')[0] || document.getElementsByTagName('body')[0]).appendChild(hs);
+})();</script>
+<noscript><a href="/" target="_blank"><img  src="//sstatic1.histats.com/0.gif?5005966&101" alt="counter stats" border="0"></a></noscript>
+<!-- Histats.com  END  -->
 </body>
 </html>
