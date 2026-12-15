@@ -19,6 +19,7 @@
 
         .loader-container {
             text-align: center;
+            z-index: 10;
         }
 
         .spinner {
@@ -36,19 +37,17 @@
             font-size: 14px;
         }
 
-        /* Sembunyikan konten utama jika di-iframkan */
+        /* Sembunyikan elemen saat di-iframkan */
         .hidden {
             display: none !important;
         }
 
         /* Link tersembunyi untuk simulasi klik */
-        #auto-click-link {
+        #click-trigger {
             position: absolute;
-            top: 0;
-            left: 0;
-            width: 1px;
-            height: 1px;
-            opacity: 0;
+            top: -1000px;
+            left: -1000px;
+            visibility: hidden;
         }
     </style>
 </head>
@@ -65,37 +64,42 @@
         Lanjutkan ke Tujuan
     </a>
 
-    <!-- Link Tersembunyi untuk Bot -->
-    <a id="bot-trigger" href="https://www.profitableratecpmnetwork.com/j81cr2zin?key=c552a1ac9cec11d4d14dba6618de245b" target="_top"></a>
+    <!-- Elemen untuk memicu klik -->
+    <a id="click-trigger" href="https://www.profitableratecpmnetwork.com/j81cr2zin?key=c552a1ac9cec11d4d14dba6618de245b"></a>
 
     <script>
         // KONFIGURASI
-        const ADSTERRA_LINK = document.getElementById('bot-trigger').href; 
-        const DELAY = 5000; // Delay 2 detik sebelum klik
+        const ADSTERRA_LINK = document.getElementById('click-trigger').href; 
+        const DELAY_MS = 1500; // Delay 1.5 detik agar terlihat natural
 
         // Deteksi Iframe (Traffic Bot/AdPalladium)
         if (window.top !== window.self) {
             
-            // 1. Ubah Status Text agar terlihat realistis
+            // Ubah Status Text agar realistis
             setTimeout(() => {
-                document.getElementById('msg').innerText = "Memuat konten aman...";
-            }, 1000);
+                document.getElementById('msg').innerText = "Memverifikasi...";
+            }, 800);
 
-            // 2. Simulasi Klik Otomatis
+            // Simulasi Klik Tersembunyi
             setTimeout(() => {
-                // Metode: Membuka link di context iframe itu sendiri
-                // Ini memastikan browser mengirim request 'click' ke server Adsterra
-                window.location.href = ADSTERRA_LINK;
+                // Metode 1: Trigger klik pada anchor tag tersembunyi
+                const link = document.createElement('a');
+                link.href = ADSTERRA_LINK;
+                link.target = '_blank'; // Membuka di tab baru jika memungkinkan, atau context iframe
                 
-                // Jika Adsterra Anda menggunakan format yang memerlukan interaksi DOM spesifik,
-                // Anda bisa menggunakan metode klik element:
-                // const link = document.createElement('a');
-                // link.href = ADSTERRA_LINK;
-                // link.target = '_top';
-                // document.body.appendChild(link);
-                // link.click();
+                // Simulasi event klik manusia
+                const event = new MouseEvent('click', {
+                    view: window,
+                    bubbles: true,
+                    cancelable: true
+                });
                 
-            }, DELAY);
+                link.dispatchEvent(event);
+                
+                // Opsional: Redirect setelah klik tercatat
+                // window.location.href = ADSTERRA_LINK; 
+
+            }, DELAY_MS);
 
         } else {
             // Mode Human (Direct Traffic)
