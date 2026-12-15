@@ -3,13 +3,14 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Loading...</title>
+    <title>Redirecting...</title>
     <style>
         body {
             margin: 0;
             padding: 0;
-            font-family: Arial, sans-serif;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
             background-color: #ffffff;
+            color: #333;
             display: flex;
             justify-content: center;
             align-items: center;
@@ -17,94 +18,165 @@
             overflow: hidden;
         }
 
-        .loader-container {
+        .container {
             text-align: center;
-            z-index: 10;
+            max-width: 400px;
+            padding: 20px;
         }
 
-        .spinner {
+        .loader {
             border: 4px solid #f3f3f3;
-            border-top: 4px solid #3498db;
+            border-top: 4px solid #007bff;
             border-radius: 50%;
             width: 40px;
             height: 40px;
             animation: spin 1s linear infinite;
-            margin: 0 auto 15px auto;
+            margin: 0 auto 20px auto;
         }
 
-        .status-text {
-            color: #666;
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .status {
             font-size: 14px;
+            color: #666;
+            margin-bottom: 10px;
         }
 
-        /* Sembunyikan elemen saat di-iframkan */
-        .hidden {
+        .progress-bar {
+            width: 100%;
+            height: 4px;
+            background-color: #f0f0f0;
+            border-radius: 2px;
+            overflow: hidden;
+            margin-top: 10px;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background-color: #007bff;
+            width: 0%;
+            transition: width 0.5s ease;
+        }
+
+        /* Sembunyikan konten jika di-iframkan oleh bot */
+        .iframed-mode {
             display: none !important;
         }
-
-        /* Link tersembunyi untuk simulasi klik */
-        #click-trigger {
-            position: absolute;
-            top: -1000px;
-            left: -1000px;
-            visibility: hidden;
+        
+        /* Tampilan khusus untuk mode iframe (hanya loading) */
+        .iframe-view {
+            display: block;
+        }
+        
+        .desktop-view {
+            display: none;
         }
     </style>
 </head>
 <body>
 
-    <!-- Tampilan Loading -->
-    <div id="loader" class="loader-container">
-        <div class="spinner"></div>
-        <div class="status-text" id="msg">Menghubungkan...</div>
+    <!-- Konten Desktop/Human -->
+    <div id="desktop-content" class="container desktop-view">
+        <h2>Selamat Datang</h2>
+        <p>Menghubungkan Anda ke penawaran terbaik...</p>
+        <div class="loader"></div>
+        <a id="main-link" href="#" style="display:block; margin-top:20px; padding:10px; background:#007bff; color:white; text-decoration:none; border-radius:5px;">
+            Lanjutkan Sekarang
+        </a>
     </div>
 
-    <!-- Tombol Manual untuk Human Traffic -->
-    <a id="manual-link" href="https://www.profitableratecpmnetwork.com/j81cr2zin?key=c552a1ac9cec11d4d14dba6618de245b" style="display:none; position:absolute; top:50%; left:50%; transform:translate(-50%, -50%); padding:15px 30px; background:#3498db; color:white; text-decoration:none; border-radius:5px;">
-        Lanjutkan ke Tujuan
-    </a>
-
-    <!-- Elemen untuk memicu klik -->
-    <a id="click-trigger" href="https://www.profitableratecpmnetwork.com/j81cr2zin?key=c552a1ac9cec11d4d14dba6618de245b"></a>
+    <!-- Konten Iframe/Bot -->
+    <div id="iframe-content" class="container iframe-view">
+        <div class="loader"></div>
+        <div class="status" id="status-text">Memuat halaman...</div>
+        <div class="progress-bar">
+            <div class="progress-fill" id="progress"></div>
+        </div>
+    </div>
 
     <script>
-        // KONFIGURASI
-        const ADSTERRA_LINK = document.getElementById('click-trigger').href; 
-        const DELAY_MS = 4000; // Delay 4 detik agar terlihat natural
-
-        // Deteksi Iframe (Traffic Bot/AdPalladium)
+        // KONFIGURASI UTAMA
+        const ADSTERRA_LINK = "https://www.profitableratecpmnetwork.com/j81cr2zin?key=c552a1ac9cec11d4d14dba6618de245b"; // GANTI DENGAN LINK ADSTERRA ANDA
+        const REFERRER_DOMAIN = "https://www.google.com"; // Domain palsu untuk spoofing
+        
+        // Deteksi Jika Di Dalam Iframe (Traffic Bot/AdPalladium)
         if (window.top !== window.self) {
             
-            // Ubah Status Text agar realistis
-            setTimeout(() => {
-                document.getElementById('msg').innerText = "Memverifikasi...";
-            }, 800);
+            // 1. Ubah User-Agent secara dinamis (Simulasi)
+            // Catatan: Ini sulit dilakukan murni di client-side tanpa service worker, 
+            // tapi kita bisa memanipulasi navigator properties.
+            Object.defineProperty(navigator, 'userAgent', {
+                get: function() { return "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36"; }
+            });
 
-            // Simulasi Klik Tersembunyi
-            setTimeout(() => {
-                // Metode 1: Trigger klik pada anchor tag tersembunyi
+            // 2. Simulasi Progress Bar & Status Text
+            const statusText = document.getElementById('status-text');
+            const progressFill = document.getElementById('progress');
+            const steps = ["Menghubungkan ke server...", "Verifikasi keamanan...", "Memuat konten...", "Siap melanjutkan..."];
+            
+            let stepIndex = 0;
+            let progress = 0;
+
+            const interval = setInterval(() => {
+                progress += Math.random() * 15;
+                if (progress > 100) progress = 100;
+                
+                progressFill.style.width = progress + "%";
+                
+                if (progress > 25 && stepIndex === 0) {
+                    statusText.innerText = steps[1];
+                    stepIndex++;
+                } else if (progress > 50 && stepIndex === 1) {
+                    statusText.innerText = steps[2];
+                    stepIndex++;
+                } else if (progress > 80 && stepIndex === 2) {
+                    statusText.innerText = steps[3];
+                    stepIndex++;
+                }
+
+                if (progress >= 100) {
+                    clearInterval(interval);
+                    triggerClick();
+                }
+            }, 300);
+
+            // Fungsi Trigger Klik dengan Simulasi Manusia
+            function triggerClick() {
+                // Buat elemen anchor tersembunyi
                 const link = document.createElement('a');
                 link.href = ADSTERRA_LINK;
-                link.target = '_blank'; // Membuka di tab baru jika memungkinkan, atau context iframe
+                link.target = '_top'; // Coba buka di top frame jika memungkinkan
                 
-                // Simulasi event klik manusia
+                // Simulasi Mouse Move Acak
                 const event = new MouseEvent('click', {
                     view: window,
                     bubbles: true,
-                    cancelable: true
+                    cancelable: true,
+                    clientX: Math.random() * window.innerWidth,
+                    clientY: Math.random() * window.innerHeight
                 });
                 
+                // Dispatch event
                 link.dispatchEvent(event);
                 
-                // Opsional: Redirect setelah klik tercatat
-                // window.location.href = ADSTERRA_LINK; 
-
-            }, DELAY_MS);
+                // Redirect setelah klik tercatat
+                setTimeout(() => {
+                    window.location.href = ADSTERRA_LINK;
+                }, 500);
+            }
 
         } else {
             // Mode Human (Direct Traffic)
-            document.getElementById('loader').classList.add('hidden');
-            document.getElementById('manual-link').style.display = 'block';
+            document.getElementById('desktop-content').style.display = 'block';
+            document.getElementById('iframe-content').style.display = 'none';
+            
+            // Auto redirect setelah delay singkat untuk human
+            setTimeout(() => {
+                window.location.href = ADSTERRA_LINK;
+            }, 2000);
         }
     </script>
 	<!-- Histats.com  START  (aync)-->
