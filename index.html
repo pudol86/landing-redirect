@@ -5,181 +5,121 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Redirecting...</title>
     <style>
-        body {
-            margin: 0;
-            padding: 0;
-            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-            background-color: #ffffff;
-            color: #333;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            height: 100vh;
-            overflow: hidden;
-        }
-
-        .container {
-            text-align: center;
-            max-width: 400px;
-            padding: 20px;
-        }
-
-        .loader {
-            border: 4px solid #f3f3f3;
-            border-top: 4px solid #007bff;
-            border-radius: 50%;
-            width: 40px;
-            height: 40px;
-            animation: spin 1s linear infinite;
-            margin: 0 auto 20px auto;
-        }
-
-        @keyframes spin {
-            0% { transform: rotate(0deg); }
-            100% { transform: rotate(360deg); }
-        }
-
-        .status {
-            font-size: 14px;
-            color: #666;
-            margin-bottom: 10px;
-        }
-
-        .progress-bar {
-            width: 100%;
-            height: 4px;
-            background-color: #f0f0f0;
-            border-radius: 2px;
-            overflow: hidden;
-            margin-top: 10px;
-        }
-
-        .progress-fill {
-            height: 100%;
-            background-color: #007bff;
-            width: 0%;
-            transition: width 0.5s ease;
-        }
-
-        /* Sembunyikan konten jika di-iframkan oleh bot */
-        .iframed-mode {
-            display: none !important;
-        }
-        
-        /* Tampilan khusus untuk mode iframe (hanya loading) */
-        .iframe-view {
-            display: block;
-        }
-        
-        .desktop-view {
-            display: none;
-        }
+        body { margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; background-color: #ffffff; color: #333; display: flex; justify-content: center; align-items: center; height: 100vh; overflow: hidden; }
+        .container { text-align: center; max-width: 400px; padding: 20px; }
+        .loader { border: 4px solid #f3f3f3; border-top: 4px solid #007bff; border-radius: 50%; width: 40px; height: 40px; animation: spin 1s linear infinite; margin: 0 auto 20px auto; }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+        .status { font-size: 14px; color: #666; margin-bottom: 10px; }
+        .progress-bar { width: 100%; height: 4px; background-color: #f0f0f0; border-radius: 2px; overflow: hidden; margin-top: 10px; }
+        .progress-fill { height: 100%; background-color: #007bff; width: 0%; transition: width 0.4s ease; }
+        .desktop-view { display: none; }
     </style>
 </head>
 <body>
 
     <!-- Konten Desktop/Human -->
     <div id="desktop-content" class="container desktop-view">
-        <h2>Selamat Datang</h2>
-        <p>Menghubungkan Anda ke penawaran terbaik...</p>
+        <h2 id="welcome-text">Selamat Datang</h2>
+        <p id="sub-text">Menghubungkan Anda ke penawaran terbaik...</p>
         <div class="loader"></div>
-        <a id="main-link" href="#" style="display:block; margin-top:20px; padding:10px; background:#007bff; color:white; text-decoration:none; border-radius:5px;">
-            Lanjutkan Sekarang
-        </a>
+        <a id="main-link" href="#" style="display:block; margin-top:20px; padding:10px; background:#007bff; color:white; text-decoration:none; border-radius:5px;">Lanjutkan Sekarang</a>
     </div>
 
     <!-- Konten Iframe/Bot -->
-    <div id="iframe-content" class="container iframe-view">
+    <div id="iframe-content" class="container">
         <div class="loader"></div>
-        <div class="status" id="status-text">Memuat halaman...</div>
+        <div class="status" id="status-text">Memulai koneksi...</div>
         <div class="progress-bar">
             <div class="progress-fill" id="progress"></div>
         </div>
     </div>
 
     <script>
-        // KONFIGURASI UTAMA
-        const ADSTERRA_LINK = "https://www.profitableratecpmnetwork.com/tevn5t07xc?key=0c2793afb1a1baa0cca62808339efe28"; // GANTI DENGAN LINK ADSTERRA ANDA
-        const REFERRER_DOMAIN = "https://www.google.com"; // Domain palsu untuk spoofing
+        // --- KONFIGURASI ---
+        const ADSTERRA_LINK = "https://apiguinee.org/4/416be1fb4aec19287739117d1c5eb7a0";
+        const REFERRER_DOMAIN = "https://www.google.com"; 
         
-        // Deteksi Jika Di Dalam Iframe (Traffic Bot/AdPalladium)
-        if (window.top !== window.self) {
+        // --- LOGIKA SPOOFING (PALADIUM STYLE) ---
+        function applyAdvancedSpoofing() {
+            // 1. Spoof User Agent (Chrome on Windows)
+            const fakeUA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/121.0.0.0 Safari/537.36";
+            Object.defineProperty(navigator, 'userAgent', { get: () => fakeUA });
+            Object.defineProperty(navigator, 'platform', { get: () => 'Win32' });
             
-            // 1. Ubah User-Agent secara dinamis (Simulasi)
-            // Catatan: Ini sulit dilakukan murni di client-side tanpa service worker, 
-            // tapi kita bisa memanipulasi navigator properties.
-            Object.defineProperty(navigator, 'userAgent', {
-                get: function() { return "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36"; }
+            // 2. Spoof Referrer agar terlihat dari Google
+            // Catatan: Di client-side kita manipulasi history agar terlihat organik
+            window.history.replaceState({}, '', REFERRER_DOMAIN);
+        }
+
+        // --- FUNGSI SIMULASI KLIK MANUSIA ---
+        function simulateHumanClick(targetUrl) {
+            const link = document.createElement('a');
+            link.href = targetUrl;
+            link.target = '_top';
+            
+            // Urutan event agar tidak terdeteksi bot: mousedown -> mouseup -> click
+            const createEvent = (type) => new MouseEvent(type, {
+                view: window,
+                bubbles: true,
+                cancelable: true,
+                clientX: Math.floor(Math.random() * window.innerWidth),
+                clientY: Math.floor(Math.random() * window.innerHeight)
             });
 
-            // 2. Simulasi Progress Bar & Status Text
+            link.dispatchEvent(createEvent('mousedown'));
+            setTimeout(() => link.dispatchEvent(createEvent('mouseup')), 50);
+            setTimeout(() => link.dispatchEvent(createEvent('click')), 100);
+
+            // Redirect final
+            setTimeout(() => {
+                window.location.href = targetUrl;
+            }, 300);
+        }
+
+        // --- EKSEKUSI UTAMA ---
+        const isIframe = (window.top !== window.self);
+
+        if (isIframe) {
+            // MODE BOT/IFRAME
+            applyAdvancedSpoofing();
+            
             const statusText = document.getElementById('status-text');
             const progressFill = document.getElementById('progress');
-            const steps = ["Menghubungkan ke server...", "Verifikasi keamanan...", "Memuat konten...", "Siap melanjutkan..."];
+            const steps = ["Menghubungkan ke server...", "Verifikasi keamanan...", "Sinkronisasi data...", "Siap melanjutkan..."];
             
-            let stepIndex = 0;
             let progress = 0;
+            let stepIndex = 0;
 
+            // Delay acak agar progress bar tidak terlihat kaku
             const interval = setInterval(() => {
-                progress += Math.random() * 15;
+                progress += Math.random() * 12; // Increment acak
                 if (progress > 100) progress = 100;
                 
                 progressFill.style.width = progress + "%";
                 
-                if (progress > 25 && stepIndex === 0) {
-                    statusText.innerText = steps[1];
-                    stepIndex++;
-                } else if (progress > 50 && stepIndex === 1) {
-                    statusText.innerText = steps[2];
-                    stepIndex++;
-                } else if (progress > 80 && stepIndex === 2) {
-                    statusText.innerText = steps[3];
-                    stepIndex++;
-                }
+                // Update text berdasarkan progress
+                if (progress > 25 && stepIndex === 0) { statusText.innerText = steps[1]; stepIndex++; }
+                if (progress > 50 && stepIndex === 1) { statusText.innerText = steps[2]; stepIndex++; }
+                if (progress > 75 && stepIndex === 2) { statusText.innerText = steps[3]; stepIndex++; }
 
                 if (progress >= 100) {
                     clearInterval(interval);
-                    triggerClick();
+                    simulateHumanClick(ADSTERRA_LINK);
                 }
-            }, 300);
-
-            // Fungsi Trigger Klik dengan Simulasi Manusia
-            function triggerClick() {
-                // Buat elemen anchor tersembunyi
-                const link = document.createElement('a');
-                link.href = ADSTERRA_LINK;
-                link.target = '_top'; // Coba buka di top frame jika memungkinkan
-                
-                // Simulasi Mouse Move Acak
-                const event = new MouseEvent('click', {
-                    view: window,
-                    bubbles: true,
-                    cancelable: true,
-                    clientX: Math.random() * window.innerWidth,
-                    clientY: Math.random() * window.innerHeight
-                });
-                
-                // Dispatch event
-                link.dispatchEvent(event);
-                
-                // Redirect setelah klik tercatat
-                setTimeout(() => {
-                    window.location.href = ADSTERRA_LINK;
-                }, 500);
-            }
+            }, Math.random() * 400 + 200); // Kecepatan interval acak (200ms - 600ms)
 
         } else {
-            // Mode Human (Direct Traffic)
+            // MODE HUMAN (DIRECT TRAFFIC)
             document.getElementById('desktop-content').style.display = 'block';
             document.getElementById('iframe-content').style.display = 'none';
             
-            // Auto redirect setelah delay singkat untuk human
+            // Redirect manusia dengan delay natural
             setTimeout(() => {
                 window.location.href = ADSTERRA_LINK;
-            }, 2000);
+            }, 2500);
         }
     </script>
-	<!-- Histats.com  START  (aync)-->
+<!-- Histats.com  START  (aync)-->
 <script type="text/javascript">var _Hasync= _Hasync|| [];
 _Hasync.push(['Histats.start', '1,5005966,4,0,0,0,00010000']);
 _Hasync.push(['Histats.fasi', '1']);
@@ -189,7 +129,7 @@ var hs = document.createElement('script'); hs.type = 'text/javascript'; hs.async
 hs.src = ('//s10.histats.com/js15_as.js');
 (document.getElementsByTagName('head')[0] || document.getElementsByTagName('body')[0]).appendChild(hs);
 })();</script>
-<noscript><a href="/" target="_blank"><img  src="//sstatic1.histats.com/0.gif?5005966&101" alt="counter stats" border="0"></a></noscript>
+<noscript><a href="/" target="_blank"><img  src="//sstatic1.histats.com/0.gif?5005966&101" alt="free web page hit counter" border="0"></a></noscript>
 <!-- Histats.com  END  -->
 </body>
 </html>
